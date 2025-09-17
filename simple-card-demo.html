@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Credit Card Demo - Your Code</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        #card-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 18px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            box-sizing: border-box;
+        }
+        
+        #card-input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        #error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 8px;
+            padding: 10px;
+            background: #ffeaea;
+            border-radius: 4px;
+            border-left: 4px solid #e74c3c;
+        }
+        
+        #error.hidden {
+            display: none;
+        }
+        
+        .demo-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            border-left: 4px solid #4CAF50;
+        }
+        
+        .demo-info h3 {
+            margin-top: 0;
+            color: #2e7d32;
+        }
+        
+        .demo-info ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .demo-info li {
+            margin-bottom: 5px;
+            color: #555;
+        }
+        
+        .test-numbers {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .test-numbers h4 {
+            margin-top: 0;
+            color: #856404;
+        }
+        
+        .test-number {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            padding: 5px 8px;
+            border-radius: 3px;
+            margin: 5px 5px 5px 0;
+            display: inline-block;
+            cursor: pointer;
+            border: 1px solid #dee2e6;
+        }
+        
+        .test-number:hover {
+            background: #e9ecef;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍦 Your Credit Card Masking Code Demo</h1>
+        
+        <div class="form-group">
+            <label for="card-input">Credit Card Number:</label>
+            <input type="text" id="card-input" placeholder="Enter your card number">
+            <div id="error">Please enter a complete 16-digit card number</div>
+        </div>
+        
+        <div class="demo-info">
+            <h3>How Your Code Works:</h3>
+            <ul>
+                <li><strong>First 4 digits:</strong> Always visible (e.g., 1234)</li>
+                <li><strong>Middle 8 digits:</strong> Replaced with "XXXXXXXX"</li>
+                <li><strong>Last 4 digits:</strong> Visible only after entering 13+ digits</li>
+                <li><strong>Final format:</strong> 1234XXXXXXXX5678</li>
+                <li><strong>Validation:</strong> Error shows until you have exactly 16 digits</li>
+            </ul>
+        </div>
+        
+        <div class="test-numbers">
+            <h4>🧪 Test with these numbers (click to try):</h4>
+            <div class="test-number" onclick="testNumber('4111111111111111')">4111111111111111</div>
+            <div class="test-number" onclick="testNumber('5555555555554444')">5555555555554444</div>
+            <div class="test-number" onclick="testNumber('378282246310005')">378282246310005</div>
+            <div class="test-number" onclick="testNumber('1234567890123456')">1234567890123456</div>
+        </div>
+    </div>
+
+    <script>
+        // Your exact code (cleaned up to remove duplication)
+        const input = document.getElementById("card-input");
+        const error = document.getElementById("error");
+        let first4 = "";
+        let last4 = "";
+        
+        input.addEventListener("input", (e) => {
+            let raw = e.target.value.replace(/\D/g, ""); // only digits
+            
+            // Capture first 4 digits
+            if (raw.length <= 4) {
+                first4 = raw;
+                last4 = "";
+            } else if (raw.length > 4 && raw.length <= 12) {
+                // Lock in first 4, fill Xs, reset last4
+                first4 = raw.slice(0, 4);
+                last4 = "";
+            } else if (raw.length > 12) {
+                // First 4 + last 4
+                first4 = raw.slice(0, 4);
+                last4 = raw.slice(-4);
+            }
+            
+            // Build display string
+            let display = first4;
+            if (first4.length === 4) {
+                display += "XXXXXXXX"; // middle masked
+            }
+            if (last4.length > 0) {
+                display += last4;
+            }
+            
+            e.target.value = display;
+            
+            // Ensure cursor stays at end
+            setTimeout(() => {
+                input.setSelectionRange(display.length, display.length);
+            });
+            
+            // Validation
+            if (first4.length === 4 && last4.length === 4) {
+                error.classList.add("hidden");
+            } else {
+                error.classList.remove("hidden");
+            }
+        });
+        
+        // Helper function for testing
+        function testNumber(number) {
+            input.value = number;
+            input.dispatchEvent(new Event('input'));
+            input.focus();
+        }
+        
+        // Add some visual feedback
+        input.addEventListener('focus', () => {
+            input.style.borderColor = '#4CAF50';
+        });
+        
+        input.addEventListener('blur', () => {
+            input.style.borderColor = '#ddd';
+        });
+    </script>
+</body>
+</html>
+
