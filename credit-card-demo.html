@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Masking Demo - Ice Cream Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .demo-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .demo-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .demo-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .ice-cream-emoji {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .card-input-container {
+            position: relative;
+        }
+
+        #card-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            background: #f9f9f9;
+        }
+
+        #card-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+            background: white;
+        }
+
+        .card-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.5em;
+            color: #666;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin-top: 8px;
+            padding: 10px;
+            background: #ffeaea;
+            border-radius: 5px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error.hidden {
+            display: none;
+        }
+
+        .success {
+            color: #27ae60;
+            font-size: 0.9em;
+            margin-top: 8px;
+            padding: 10px;
+            background: #eafaf1;
+            border-radius: 5px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .success.hidden {
+            display: none;
+        }
+
+        .demo-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            border-left: 4px solid #667eea;
+        }
+
+        .demo-info h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .demo-info ul {
+            color: #666;
+            padding-left: 20px;
+        }
+
+        .demo-info li {
+            margin-bottom: 8px;
+        }
+
+        .card-preview {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .card-preview h4 {
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .card-number-display {
+            font-size: 1.4em;
+            letter-spacing: 3px;
+            margin-bottom: 15px;
+            min-height: 30px;
+        }
+
+        .card-status {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="demo-container">
+        <div class="demo-header">
+            <div class="ice-cream-emoji">🍦</div>
+            <h1>Credit Card Masking Demo</h1>
+            <p>Ice Cream Shop Payment System</p>
+        </div>
+
+        <form>
+            <div class="form-group">
+                <label for="card-input">Credit Card Number</label>
+                <div class="card-input-container">
+                    <input type="text" id="card-input" placeholder="Enter your card number" maxlength="16">
+                    <span class="card-icon">💳</span>
+                </div>
+                <div id="error" class="error">
+                    Please enter a complete 16-digit card number
+                </div>
+                <div id="success" class="success hidden">
+                    ✅ Valid card number format!
+                </div>
+            </div>
+
+            <div class="card-preview">
+                <h4>CARD PREVIEW</h4>
+                <div class="card-number-display" id="card-display">
+                    **** **** **** ****
+                </div>
+                <div class="card-status" id="card-status">
+                    Enter your card number above
+                </div>
+            </div>
+        </form>
+
+        <div class="demo-info">
+            <h3>🎯 How it works:</h3>
+            <ul>
+                <li><strong>Type any digits</strong> - Only numbers are accepted</li>
+                <li><strong>First 4 digits</strong> - Always visible (e.g., 1234)</li>
+                <li><strong>Middle 8 digits</strong> - Masked with X's for security</li>
+                <li><strong>Last 4 digits</strong> - Visible when you enter 13+ digits</li>
+                <li><strong>Real-time validation</strong> - Shows errors/success instantly</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const input = document.getElementById("card-input");
+        const error = document.getElementById("error");
+        const success = document.getElementById("success");
+        const cardDisplay = document.getElementById("card-display");
+        const cardStatus = document.getElementById("card-status");
+        
+        let first4 = "";
+        let last4 = "";
+
+        input.addEventListener("input", (e) => {
+            let raw = e.target.value.replace(/\D/g, ""); // only digits
+            
+            // Limit to 16 digits max
+            if (raw.length > 16) {
+                raw = raw.slice(0, 16);
+            }
+            
+            // Capture first 4 digits
+            if (raw.length <= 4) {
+                first4 = raw;
+                last4 = "";
+            } else if (raw.length > 4 && raw.length <= 12) {
+                // Lock in first 4, fill Xs, reset last4
+                first4 = raw.slice(0, 4);
+                last4 = "";
+            } else if (raw.length > 12) {
+                // First 4 + last 4
+                first4 = raw.slice(0, 4);
+                last4 = raw.slice(-4);
+            }
+            
+            // Build display string
+            let display = first4;
+            if (first4.length === 4) {
+                display += "XXXXXXXX"; // middle masked
+            }
+            if (last4.length > 0) {
+                display += last4;
+            }
+            
+            // Update input field
+            e.target.value = display;
+            
+            // Update card preview with spacing
+            let previewDisplay = "";
+            if (display.length > 0) {
+                previewDisplay = display.match(/.{1,4}/g)?.join(" ") || display;
+                if (previewDisplay.length < 19) { // 16 digits + 3 spaces
+                    previewDisplay += " ****".repeat(4 - Math.ceil(display.length / 4)).substring(0, 19 - previewDisplay.length);
+                }
+            } else {
+                previewDisplay = "**** **** **** ****";
+            }
+            cardDisplay.textContent = previewDisplay;
+            
+            // Ensure cursor stays at end
+            setTimeout(() => {
+                input.setSelectionRange(display.length, display.length);
+            });
+            
+            // Validation and status updates
+            if (first4.length === 4 && last4.length === 4) {
+                error.classList.add("hidden");
+                success.classList.remove("hidden");
+                cardStatus.textContent = "✅ Complete card number entered";
+                input.classList.add("pulse");
+                setTimeout(() => input.classList.remove("pulse"), 300);
+            } else if (raw.length === 0) {
+                error.classList.add("hidden");
+                success.classList.add("hidden");
+                cardStatus.textContent = "Enter your card number above";
+            } else if (raw.length < 16) {
+                error.classList.remove("hidden");
+                success.classList.add("hidden");
+                cardStatus.textContent = `${raw.length}/16 digits entered`;
+            }
+        });
+
+        // Add some visual feedback on focus
+        input.addEventListener("focus", () => {
+            cardStatus.textContent = "Type your 16-digit card number...";
+        });
+
+        // Prevent pasting non-numeric content
+        input.addEventListener("paste", (e) => {
+            e.preventDefault();
+            const paste = (e.clipboardData || window.clipboardData).getData('text');
+            const numericOnly = paste.replace(/\D/g, '');
+            if (numericOnly) {
+                input.value = numericOnly;
+                input.dispatchEvent(new Event('input'));
+            }
+        });
+    </script>
+</body>
+</html>
+
